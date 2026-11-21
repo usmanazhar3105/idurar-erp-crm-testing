@@ -1,5 +1,19 @@
 {
+  "name": "idurar-sqe-test-suite",
+  "version": "1.0.0",
+  "description": "SE3002 Quality Engineering Test Automation Suite for IDURAR ERP/CRM",
+  "scripts": {
+    "test:unit": "cd backend && npm run test:unit",
+    "test:unit:coverage": "cd backend && npm run test:unit:coverage",
+    "test:e2e": "playwright test",
+    "test:e2e:headed": "playwright test --headed",
+    "test:e2e:report": "playwright show-report",
+    "test:accessibility": "playwright test accessibility",
+    "test:cleanup": "node -r ts-node/register tests/team/e2e/helpers/cleanup.ts"
+  },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.0",
+    "@playwright/test": "^1.65.1",
     "js-yaml": "^5.5.0"
   }
 }
