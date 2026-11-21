@@ -1,0 +1,719 @@
+[
+  {
+    "id": "EP-INV-01",
+    "schema": "InvoiceCreateRequest",
+    "type": "EP",
+    "valid": true,
+    "description": "Valid invoice with 2 line items, future due date, USD currency",
+    "requestBody": {
+      "client": "64a1f2c3e4b5d6e7f8a9b0c1",
+      "items": [
+        {
+          "itemName": "Web Development Service",
+          "qty": 10,
+          "price": 25,
+          "total": 250
+        },
+        {
+          "itemName": "Hosting Setup",
+          "qty": 1,
+          "price": 250,
+          "total": 250
+        }
+      ],
+      "due_date": "2027-06-30",
+      "currency": "USD",
+      "notes": "Payment due within 30 days"
+    },
+    "expectedStatus": 200,
+    "expectedOutcome": "Invoice created with status=unpaid, balance_due=500.00"
+  },
+  {
+    "id": "EP-INV-02",
+    "schema": "InvoiceCreateRequest",
+    "type": "EP",
+    "valid": false,
+    "description": "Invalid invoice: line item qty is zero (violates BR1)",
+    "requestBody": {
+      "client": "64a1f2c3e4b5d6e7f8a9b0c1",
+      "items": [
+        {
+          "itemName": "Web Development Service",
+          "qty": 0,
+          "price": 25,
+          "total": 0
+        },
+        {
+          "itemName": "Hosting Setup",
+          "qty": 1,
+          "price": 250,
+          "total": 250
+        }
+      ],
+      "due_date": "2027-06-30",
+      "currency": "USD",
+      "notes": "Payment due within 30 days"
+    },
+    "expectedStatus": 400,
+    "expectedOutcome": "Rejection: quantity must be greater than 0"
+  },
+  {
+    "id": "EP-INV-03",
+    "schema": "InvoiceCreateRequest",
+    "type": "EP",
+    "valid": false,
+    "description": "Invalid invoice: line item qty is negative (violates BR1)",
+    "requestBody": {
+      "client": "64a1f2c3e4b5d6e7f8a9b0c1",
+      "items": [
+        {
+          "itemName": "Web Development Service",
+          "qty": -5,
+          "price": 25,
+          "total": 250
+        },
+        {
+          "itemName": "Hosting Setup",
+          "qty": 1,
+          "price": 250,
+          "total": 250
+        }
+      ],
+      "due_date": "2027-06-30",
+      "currency": "USD",
+      "notes": "Payment due within 30 days"
+    },
+    "expectedStatus": 400,
+    "expectedOutcome": "Rejection: quantity must be greater than 0"
+  },
+  {
+    "id": "EP-INV-04",
+    "schema": "InvoiceCreateRequest",
+    "type": "EP",
+    "valid": false,
+    "description": "Invalid invoice: line item price is zero (violates BR1)",
+    "requestBody": {
+      "client": "64a1f2c3e4b5d6e7f8a9b0c1",
+      "items": [
+        {
+          "itemName": "Web Development Service",
+          "qty": 10,
+          "price": 0,
+          "total": 250
+        },
+        {
+          "itemName": "Hosting Setup",
+          "qty": 1,
+          "price": 250,
+          "total": 250
+        }
+      ],
+      "due_date": "2027-06-30",
+      "currency": "USD",
+      "notes": "Payment due within 30 days"
+    },
+    "expectedStatus": 400,
+    "expectedOutcome": "Rejection: price must be greater than 0"
+  },
+  {
+    "id": "EP-INV-05",
+    "schema": "InvoiceCreateRequest",
+    "type": "EP",
+    "valid": false,
+    "description": "Invalid invoice: due date in the past (violates BR4)",
+    "requestBody": {
+      "client": "64a1f2c3e4b5d6e7f8a9b0c1",
+      "items": [
+        {
+          "itemName": "Web Development Service",
+          "qty": 10,
+          "price": 25,
+          "total": 250
+        },
+        {
+          "itemName": "Hosting Setup",
+          "qty": 1,
+          "price": 250,
+          "total": 250
+        }
+      ],
+      "due_date": "2026-11-20",
+      "currency": "USD",
+      "notes": "Payment due within 30 days"
+    },
+    "expectedStatus": 400,
+    "expectedOutcome": "Rejection: due date must be a valid future date"
+  },
+  {
+    "id": "EP-INV-06",
+    "schema": "InvoiceCreateRequest",
+    "type": "EP",
+    "valid": false,
+    "description": "Invalid invoice: malformed date string",
+    "requestBody": {
+      "client": "64a1f2c3e4b5d6e7f8a9b0c1",
+      "items": [
+        {
+          "itemName": "Web Development Service",
+          "qty": 10,
+          "price": 25,
+          "total": 250
+        },
+        {
+          "itemName": "Hosting Setup",
+          "qty": 1,
+          "price": 250,
+          "total": 250
+        }
+      ],
+      "due_date": "not-a-date",
+      "currency": "USD",
+      "notes": "Payment due within 30 days"
+    },
+    "expectedStatus": 400,
+    "expectedOutcome": "Rejection: invalid date format"
+  },
+  {
+    "id": "EP-INV-07",
+    "schema": "InvoiceCreateRequest",
+    "type": "EP",
+    "valid": false,
+    "description": "Invalid invoice: empty line items array (violates minItems)",
+    "requestBody": {
+      "client": "64a1f2c3e4b5d6e7f8a9b0c1",
+      "items": [],
+      "due_date": "2027-06-30",
+      "currency": "USD",
+      "notes": "Payment due within 30 days"
+    },
+    "expectedStatus": 400,
+    "expectedOutcome": "Rejection: invoice must contain at least one line item"
+  },
+  {
+    "id": "EP-INV-08",
+    "schema": "InvoiceCreateRequest",
+    "type": "EP",
+    "valid": false,
+    "description": "Invalid invoice: unsupported currency (not in enum)",
+    "requestBody": {
+      "client": "64a1f2c3e4b5d6e7f8a9b0c1",
+      "items": [
+        {
+          "itemName": "Web Development Service",
+          "qty": 10,
+          "price": 25,
+          "total": 250
+        },
+        {
+          "itemName": "Hosting Setup",
+          "qty": 1,
+          "price": 250,
+          "total": 250
+        }
+      ],
+      "due_date": "2027-06-30",
+      "currency": "JPY",
+      "notes": "Payment due within 30 days"
+    },
+    "expectedStatus": 400,
+    "expectedOutcome": "Rejection: currency must be one of [USD, EUR, GBP, PKR]"
+  },
+  {
+    "id": "EP-INV-09",
+    "schema": "InvoiceCreateRequest",
+    "type": "EP",
+    "valid": true,
+    "description": "Valid invoice: currency set to EUR",
+    "requestBody": {
+      "client": "64a1f2c3e4b5d6e7f8a9b0c1",
+      "items": [
+        {
+          "itemName": "Web Development Service",
+          "qty": 10,
+          "price": 25,
+          "total": 250
+        },
+        {
+          "itemName": "Hosting Setup",
+          "qty": 1,
+          "price": 250,
+          "total": 250
+        }
+      ],
+      "due_date": "2027-06-30",
+      "currency": "EUR",
+      "notes": "Payment due within 30 days"
+    },
+    "expectedStatus": 200,
+    "expectedOutcome": "Invoice created successfully in EUR"
+  },
+  {
+    "id": "EP-INV-10",
+    "schema": "InvoiceCreateRequest",
+    "type": "EP",
+    "valid": true,
+    "description": "Valid invoice: currency set to PKR",
+    "requestBody": {
+      "client": "64a1f2c3e4b5d6e7f8a9b0c1",
+      "items": [
+        {
+          "itemName": "Web Development Service",
+          "qty": 10,
+          "price": 25,
+          "total": 250
+        },
+        {
+          "itemName": "Hosting Setup",
+          "qty": 1,
+          "price": 250,
+          "total": 250
+        }
+      ],
+      "due_date": "2027-06-30",
+      "currency": "PKR",
+      "notes": "Payment due within 30 days"
+    },
+    "expectedStatus": 200,
+    "expectedOutcome": "Invoice created successfully in PKR"
+  },
+  {
+    "id": "BVA-INV-01",
+    "schema": "InvoiceCreateRequest",
+    "type": "BVA",
+    "valid": false,
+    "description": "Line item qty = 0 (at exclusive minimum boundary — invalid)",
+    "requestBody": {
+      "client": "64a1f2c3e4b5d6e7f8a9b0c1",
+      "items": [
+        {
+          "itemName": "Web Development Service",
+          "qty": 0,
+          "price": 25,
+          "total": 250
+        },
+        {
+          "itemName": "Hosting Setup",
+          "qty": 1,
+          "price": 250,
+          "total": 250
+        }
+      ],
+      "due_date": "2027-06-30",
+      "currency": "USD",
+      "notes": "Payment due within 30 days"
+    },
+    "expectedStatus": 400,
+    "expectedOutcome": "Rejection: quantity must be greater than 0"
+  },
+  {
+    "id": "BVA-INV-02",
+    "schema": "InvoiceCreateRequest",
+    "type": "BVA",
+    "valid": true,
+    "description": "Line item qty = 0.01 (just above minimum boundary — valid)",
+    "requestBody": {
+      "client": "64a1f2c3e4b5d6e7f8a9b0c1",
+      "items": [
+        {
+          "itemName": "Web Development Service",
+          "qty": 0.01,
+          "price": 25,
+          "total": 0.25
+        },
+        {
+          "itemName": "Hosting Setup",
+          "qty": 1,
+          "price": 250,
+          "total": 250
+        }
+      ],
+      "due_date": "2027-06-30",
+      "currency": "USD",
+      "notes": "Payment due within 30 days"
+    },
+    "expectedStatus": 200,
+    "expectedOutcome": "Invoice created successfully"
+  },
+  {
+    "id": "BVA-INV-03",
+    "schema": "InvoiceCreateRequest",
+    "type": "BVA",
+    "valid": true,
+    "description": "Line item qty = 0.001 (high-precision fractional quantity — valid)",
+    "requestBody": {
+      "client": "64a1f2c3e4b5d6e7f8a9b0c1",
+      "items": [
+        {
+          "itemName": "Web Development Service",
+          "qty": 0.001,
+          "price": 25,
+          "total": 250
+        },
+        {
+          "itemName": "Hosting Setup",
+          "qty": 1,
+          "price": 250,
+          "total": 250
+        }
+      ],
+      "due_date": "2027-06-30",
+      "currency": "USD",
+      "notes": "Payment due within 30 days"
+    },
+    "expectedStatus": 200,
+    "expectedOutcome": "Invoice created successfully"
+  },
+  {
+    "id": "BVA-INV-04",
+    "schema": "InvoiceCreateRequest",
+    "type": "BVA",
+    "valid": false,
+    "description": "Line item price = 0 (at exclusive minimum boundary — invalid)",
+    "requestBody": {
+      "client": "64a1f2c3e4b5d6e7f8a9b0c1",
+      "items": [
+        {
+          "itemName": "Web Development Service",
+          "qty": 10,
+          "price": 0,
+          "total": 250
+        },
+        {
+          "itemName": "Hosting Setup",
+          "qty": 1,
+          "price": 250,
+          "total": 250
+        }
+      ],
+      "due_date": "2027-06-30",
+      "currency": "USD",
+      "notes": "Payment due within 30 days"
+    },
+    "expectedStatus": 400,
+    "expectedOutcome": "Rejection: price must be greater than 0"
+  },
+  {
+    "id": "BVA-INV-05",
+    "schema": "InvoiceCreateRequest",
+    "type": "BVA",
+    "valid": true,
+    "description": "Line item price = 0.01 (just above minimum boundary — valid)",
+    "requestBody": {
+      "client": "64a1f2c3e4b5d6e7f8a9b0c1",
+      "items": [
+        {
+          "itemName": "Web Development Service",
+          "qty": 10,
+          "price": 0.01,
+          "total": 0.1
+        },
+        {
+          "itemName": "Hosting Setup",
+          "qty": 1,
+          "price": 250,
+          "total": 250
+        }
+      ],
+      "due_date": "2027-06-30",
+      "currency": "USD",
+      "notes": "Payment due within 30 days"
+    },
+    "expectedStatus": 200,
+    "expectedOutcome": "Invoice created successfully"
+  },
+  {
+    "id": "BVA-INV-06",
+    "schema": "InvoiceCreateRequest",
+    "type": "BVA",
+    "valid": false,
+    "description": "Due date = yesterday (below future boundary — invalid)",
+    "requestBody": {
+      "client": "64a1f2c3e4b5d6e7f8a9b0c1",
+      "items": [
+        {
+          "itemName": "Web Development Service",
+          "qty": 10,
+          "price": 25,
+          "total": 250
+        },
+        {
+          "itemName": "Hosting Setup",
+          "qty": 1,
+          "price": 250,
+          "total": 250
+        }
+      ],
+      "due_date": "2026-11-20",
+      "currency": "USD",
+      "notes": "Payment due within 30 days"
+    },
+    "expectedStatus": 400,
+    "expectedOutcome": "Rejection: due date must be a valid future date"
+  },
+  {
+    "id": "BVA-INV-07",
+    "schema": "InvoiceCreateRequest",
+    "type": "BVA",
+    "valid": false,
+    "description": "Due date = today (at boundary — invalid, must be strictly future)",
+    "requestBody": {
+      "client": "64a1f2c3e4b5d6e7f8a9b0c1",
+      "items": [
+        {
+          "itemName": "Web Development Service",
+          "qty": 10,
+          "price": 25,
+          "total": 250
+        },
+        {
+          "itemName": "Hosting Setup",
+          "qty": 1,
+          "price": 250,
+          "total": 250
+        }
+      ],
+      "due_date": "2026-11-21",
+      "currency": "USD",
+      "notes": "Payment due within 30 days"
+    },
+    "expectedStatus": 400,
+    "expectedOutcome": "Rejection: due date must be a valid future date"
+  },
+  {
+    "id": "BVA-INV-08",
+    "schema": "InvoiceCreateRequest",
+    "type": "BVA",
+    "valid": true,
+    "description": "Due date = tomorrow (just above boundary — valid)",
+    "requestBody": {
+      "client": "64a1f2c3e4b5d6e7f8a9b0c1",
+      "items": [
+        {
+          "itemName": "Web Development Service",
+          "qty": 10,
+          "price": 25,
+          "total": 250
+        },
+        {
+          "itemName": "Hosting Setup",
+          "qty": 1,
+          "price": 250,
+          "total": 250
+        }
+      ],
+      "due_date": "2026-11-22",
+      "currency": "USD",
+      "notes": "Payment due within 30 days"
+    },
+    "expectedStatus": 200,
+    "expectedOutcome": "Invoice created successfully"
+  },
+  {
+    "id": "EP-PAY-01",
+    "schema": "PaymentCreateRequest",
+    "type": "EP",
+    "valid": true,
+    "description": "Valid partial payment of 300 on invoice balance=500",
+    "requestBody": {
+      "invoice": "64a1f2c3e4b5d6e7f8a9b0c1",
+      "amount": 300,
+      "date": "2026-11-22",
+      "paymentMode": "Bank Transfer",
+      "ref": "TXN-998822"
+    },
+    "expectedStatus": 200,
+    "expectedOutcome": "Payment recorded, invoice transitions to status=partial, balance=200"
+  },
+  {
+    "id": "EP-PAY-02",
+    "schema": "PaymentCreateRequest",
+    "type": "EP",
+    "valid": false,
+    "description": "Invalid payment: amount is zero (violates BR1)",
+    "requestBody": {
+      "invoice": "64a1f2c3e4b5d6e7f8a9b0c1",
+      "amount": 0,
+      "date": "2026-11-22",
+      "paymentMode": "Bank Transfer",
+      "ref": "TXN-998822"
+    },
+    "expectedStatus": 400,
+    "expectedOutcome": "Rejection: amount must be greater than 0"
+  },
+  {
+    "id": "EP-PAY-03",
+    "schema": "PaymentCreateRequest",
+    "type": "EP",
+    "valid": false,
+    "description": "Invalid payment: amount is negative (violates BR1)",
+    "requestBody": {
+      "invoice": "64a1f2c3e4b5d6e7f8a9b0c1",
+      "amount": -100,
+      "date": "2026-11-22",
+      "paymentMode": "Bank Transfer",
+      "ref": "TXN-998822"
+    },
+    "expectedStatus": 400,
+    "expectedOutcome": "Rejection: amount must be greater than 0"
+  },
+  {
+    "id": "EP-PAY-04",
+    "schema": "PaymentCreateRequest",
+    "type": "EP",
+    "valid": false,
+    "description": "Invalid payment: amount exceeds outstanding balance of 500 (violates BR2)",
+    "requestBody": {
+      "invoice": "64a1f2c3e4b5d6e7f8a9b0c1",
+      "amount": 600,
+      "date": "2026-11-22",
+      "paymentMode": "Bank Transfer",
+      "ref": "TXN-998822"
+    },
+    "expectedStatus": 400,
+    "expectedOutcome": "Rejection: payment exceeds outstanding balance"
+  },
+  {
+    "id": "EP-PAY-05",
+    "schema": "PaymentCreateRequest",
+    "type": "EP",
+    "valid": true,
+    "description": "Valid full payment: exact balance settlement of 500",
+    "requestBody": {
+      "invoice": "64a1f2c3e4b5d6e7f8a9b0c1",
+      "amount": 500,
+      "date": "2026-11-22",
+      "paymentMode": "Bank Transfer",
+      "ref": "TXN-998822"
+    },
+    "expectedStatus": 200,
+    "expectedOutcome": "Payment recorded, invoice transitions to status=paid, balance=0"
+  },
+  {
+    "id": "EP-PAY-06",
+    "schema": "PaymentCreateRequest",
+    "type": "EP",
+    "valid": false,
+    "description": "Invalid payment: unsupported paymentMode (not in enum)",
+    "requestBody": {
+      "invoice": "64a1f2c3e4b5d6e7f8a9b0c1",
+      "amount": 300,
+      "date": "2026-11-22",
+      "paymentMode": "Bitcoin",
+      "ref": "TXN-998822"
+    },
+    "expectedStatus": 400,
+    "expectedOutcome": "Rejection: paymentMode must be Cash, Bank Transfer, Cheque, or Credit Card"
+  },
+  {
+    "id": "EP-PAY-07",
+    "schema": "PaymentCreateRequest",
+    "type": "EP",
+    "valid": true,
+    "description": "Valid payment with paymentMode set to Cheque",
+    "requestBody": {
+      "invoice": "64a1f2c3e4b5d6e7f8a9b0c1",
+      "amount": 300,
+      "date": "2026-11-22",
+      "paymentMode": "Cheque",
+      "ref": "TXN-998822"
+    },
+    "expectedStatus": 200,
+    "expectedOutcome": "Payment recorded successfully"
+  },
+  {
+    "id": "EP-PAY-08",
+    "schema": "PaymentCreateRequest",
+    "type": "EP",
+    "valid": false,
+    "description": "Invalid payment: applied against an already fully paid invoice (violates BR3)",
+    "requestBody": {
+      "invoice": "64a1f2c3e4b5d6e7f8a9b999",
+      "amount": 300,
+      "date": "2026-11-22",
+      "paymentMode": "Bank Transfer",
+      "ref": "TXN-998822"
+    },
+    "expectedStatus": 409,
+    "expectedOutcome": "Rejection: invoice is already fully paid"
+  },
+  {
+    "id": "BVA-PAY-01",
+    "schema": "PaymentCreateRequest",
+    "type": "BVA",
+    "valid": false,
+    "description": "Payment amount = 0 (at exclusive minimum boundary — invalid)",
+    "requestBody": {
+      "invoice": "64a1f2c3e4b5d6e7f8a9b0c1",
+      "amount": 0,
+      "date": "2026-11-22",
+      "paymentMode": "Bank Transfer",
+      "ref": "TXN-998822"
+    },
+    "expectedStatus": 400,
+    "expectedOutcome": "Rejection: amount must be greater than 0"
+  },
+  {
+    "id": "BVA-PAY-02",
+    "schema": "PaymentCreateRequest",
+    "type": "BVA",
+    "valid": true,
+    "description": "Payment amount = 0.01 (just above minimum boundary — valid)",
+    "requestBody": {
+      "invoice": "64a1f2c3e4b5d6e7f8a9b0c1",
+      "amount": 0.01,
+      "date": "2026-11-22",
+      "paymentMode": "Bank Transfer",
+      "ref": "TXN-998822"
+    },
+    "expectedStatus": 200,
+    "expectedOutcome": "Payment recorded, balance reduced by 0.01"
+  },
+  {
+    "id": "BVA-PAY-03",
+    "schema": "PaymentCreateRequest",
+    "type": "BVA",
+    "valid": true,
+    "description": "Payment amount = 499.99 on balance 500 (just below balance — valid)",
+    "requestBody": {
+      "invoice": "64a1f2c3e4b5d6e7f8a9b0c1",
+      "amount": 499.99,
+      "date": "2026-11-22",
+      "paymentMode": "Bank Transfer",
+      "ref": "TXN-998822"
+    },
+    "expectedStatus": 200,
+    "expectedOutcome": "Payment recorded, remaining balance is 0.01, status=partial"
+  },
+  {
+    "id": "BVA-PAY-04",
+    "schema": "PaymentCreateRequest",
+    "type": "BVA",
+    "valid": true,
+    "description": "Payment amount = 500.00 on balance 500 (exactly at balance — valid)",
+    "requestBody": {
+      "invoice": "64a1f2c3e4b5d6e7f8a9b0c1",
+      "amount": 500,
+      "date": "2026-11-22",
+      "paymentMode": "Bank Transfer",
+      "ref": "TXN-998822"
+    },
+    "expectedStatus": 200,
+    "expectedOutcome": "Payment recorded, remaining balance is 0.00, status=paid"
+  },
+  {
+    "id": "BVA-PAY-05",
+    "schema": "PaymentCreateRequest",
+    "type": "BVA",
+    "valid": false,
+    "description": "Payment amount = 500.01 on balance 500 (just above balance — invalid)",
+    "requestBody": {
+      "invoice": "64a1f2c3e4b5d6e7f8a9b0c1",
+      "amount": 500.01,
+      "date": "2026-11-22",
+      "paymentMode": "Bank Transfer",
+      "ref": "TXN-998822"
+    },
+    "expectedStatus": 400,
+    "expectedOutcome": "Rejection: payment exceeds outstanding balance"
+  }
+]
