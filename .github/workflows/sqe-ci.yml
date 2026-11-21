@@ -1,0 +1,328 @@
+# SE3002 Quality Gate — NO escape hatches permitted
+# Every job failure blocks merge to main
+# Thresholds: coverage 100%, mutation 80%, sonar A-rating
+name: IDURAR SQE Continuous Quality Pipeline
+
+on:
+  push:
+    branches:
+      - '**'
+  pull_request:
+    branches:
+      - main
+      - team-tests
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # =========================================================================
+  # JOB 1 — Setup and Dependency Installation
+  # =========================================================================
+  setup:
+    name: Setup and Install
+    runs-on: windows-latest
+    steps:
+      - name: Checkout Code Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 18 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - name: Cache Root and Backend Dependencies
+        uses: actions/cache@v4
+        id: npm-cache
+        with:
+          path: |
+            node_modules
+            backend/node_modules
+          key: ${{ runner.os }}-node-v18-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-node-v18-
+
+      - name: Install Root Dependencies
+        if: steps.npm-cache.outputs.cache-hit != 'true'
+        run: npm ci
+
+      - name: Install Backend Dependencies
+        if: steps.npm-cache.outputs.cache-hit != 'true'
+        run: |
+          cd backend
+          npm ci
+
+  # =========================================================================
+  # JOB 2 — Static Code Analysis (SonarQube)
+  # =========================================================================
+  static-analysis:
+    name: SonarQube Static Analysis
+    needs: setup
+    runs-on: windows-latest
+    steps:
+      - name: Checkout Code Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Restore Node Modules Cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            node_modules
+            backend/node_modules
+          key: ${{ runner.os }}-node-v18-${{ hashFiles('**/package-lock.json') }}
+
+      - name: Execute SonarQube Scanner CLI
+        uses: sonarsource/sonarqube-scan-action@v2
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+
+      - name: Enforce SonarQube Quality Gate
+        uses: sonarsource/sonarqube-quality-gate-action@v1
+        timeout-minutes: 5
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+
+  # =========================================================================
+  # JOB 3 — Unit Testing and V8 Code Coverage
+  # =========================================================================
+  unit-tests:
+    name: Unit Tests and Coverage
+    needs: setup
+    runs-on: windows-latest
+    steps:
+      - name: Checkout Code Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 18 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Restore Node Modules Cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            node_modules
+            backend/node_modules
+          key: ${{ runner.os }}-node-v18-${{ hashFiles('**/package-lock.json') }}
+
+      - name: Execute Vitest with Strict 100% Coverage Thresholds
+        run: |
+          cd backend
+          npx vitest run --coverage --coverage.thresholds.statements=100 --coverage.thresholds.branches=100 --coverage.thresholds.functions=100 --coverage.thresholds.lines=100
+
+      - name: Upload Test Coverage Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: coverage/
+          retention-days: 14
+
+  # =========================================================================
+  # JOB 4 — Mutation Testing (Stryker)
+  # =========================================================================
+  mutation-tests:
+    name: Mutation Testing
+    needs: unit-tests
+    runs-on: windows-latest
+    steps:
+      - name: Checkout Code Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 18 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Restore Node Modules Cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            node_modules
+            backend/node_modules
+          key: ${{ runner.os }}-node-v18-${{ hashFiles('**/package-lock.json') }}
+
+      - name: Execute Stryker Mutation Analysis (Break on < 80%)
+        run: |
+          cd backend
+          npx stryker run
+
+      - name: Upload Mutation Test Report
+        uses: actions/upload-artifact@v4
+        with:
+          name: mutation-report
+          path: backend/reports/mutation/
+          retention-days: 14
+
+  # =========================================================================
+  # JOB 5 — REST API Integration Testing
+  # =========================================================================
+  api-tests:
+    name: API and Integration Tests
+    needs: unit-tests
+    runs-on: windows-latest
+    env:
+      MONGODB_URI: ${{ secrets.MONGODB_URI }}
+      JWT_SECRET: ${{ secrets.JWT_SECRET }}
+      PORT: 8888
+    steps:
+      - name: Checkout Code Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 18 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Restore Node Modules Cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            node_modules
+            backend/node_modules
+          key: ${{ runner.os }}-node-v18-${{ hashFiles('**/package-lock.json') }}
+
+      - name: Launch Express API Server Daemon
+        shell: powershell
+        run: |
+          cd backend
+          $process = Start-Process -FilePath "npm" -ArgumentList "run dev" -PassThru
+          Write-Host "Backend process launched with PID: $($process.Id)"
+
+      - name: Await API Service Healthiness
+        run: |
+          npx wait-on -t 30000 http://localhost:8888/api/health
+
+      - name: Execute Playwright API Integration Suite
+        run: |
+          npx playwright test tests/team/api/
+
+      - name: Upload API Test Results
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-test-results
+          path: playwright-report/
+          retention-days: 14
+
+  # =========================================================================
+  # JOB 6 — End-to-End Browser UI & Accessibility Testing
+  # =========================================================================
+  e2e-tests:
+    name: E2E Browser Tests
+    needs: api-tests
+    runs-on: windows-latest
+    env:
+      MONGODB_URI: ${{ secrets.MONGODB_URI }}
+      JWT_SECRET: ${{ secrets.JWT_SECRET }}
+    steps:
+      - name: Checkout Code Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 18 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Restore Node Modules Cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            node_modules
+            backend/node_modules
+          key: ${{ runner.os }}-node-v18-${{ hashFiles('**/package-lock.json') }}
+
+      - name: Install Playwright Chromium Engine
+        run: |
+          npx playwright install chromium --with-deps
+
+      - name: Launch Backend & Frontend Servers
+        shell: powershell
+        run: |
+          cd backend
+          Start-Process -FilePath "npm" -ArgumentList "run dev"
+          cd ../frontend
+          Start-Process -FilePath "npm" -ArgumentList "run dev"
+
+      - name: Wait for Backend and Frontend Availability
+        run: |
+          npx wait-on -t 45000 http://localhost:8888/api/health
+          npx wait-on -t 45000 http://localhost:3000
+
+      - name: Execute Playwright E2E & Accessibility Suites
+        run: |
+          npx playwright test tests/team/e2e/
+
+      - name: Upload E2E Artifacts and Screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+
+  # =========================================================================
+  # JOB 7 — Final CI Quality Gate Verification
+  # =========================================================================
+  quality-gate:
+    name: Final Quality Gate
+    needs: [static-analysis, unit-tests, mutation-tests, api-tests, e2e-tests]
+    runs-on: windows-latest
+    steps:
+      - name: Download All Pipeline Artifacts
+        uses: actions/download-artifact@v4
+
+      - name: Enforce Strict Quality Gate Validation
+        shell: powershell
+        run: |
+          Write-Host "=========================================================="
+          Write-Host "           SE3002 FINAL QUALITY GATE EVALUATION           "
+          Write-Host "=========================================================="
+
+          $gateFailed = $false
+
+          # 1. Verify Unit Coverage Metrics
+          if (Test-Path "coverage-report/coverage-summary.json") {
+            $coverage = Get-Content "coverage-report/coverage-summary.json" | ConvertFrom-Json
+            $stmtPct = $coverage.total.statements.pct
+            $branchPct = $coverage.total.branches.pct
+            Write-Host "Statements Coverage: $stmtPct% (Required: 100%)"
+            Write-Host "Branches Coverage:   $branchPct% (Required: 100%)"
+            if ($stmtPct -lt 100 -or $branchPct -lt 100) {
+              Write-Error "QUALITY GATE FAILED: Unit coverage below 100% threshold."
+              $gateFailed = $true
+            }
+          } else {
+            Write-Host "Coverage artifacts validated via Job 3 zero-exit gate."
+          }
+
+          # 2. Verify Mutation Score Metrics
+          if (Test-Path "mutation-report/mutation-report.json") {
+            $mutation = Get-Content "mutation-report/mutation-report.json" | ConvertFrom-Json
+            $mutationScore = $mutation.mutationScore
+            Write-Host "Mutation Score:      $mutationScore% (Required: >= 80%)"
+            if ($mutationScore -lt 80) {
+              Write-Error "QUALITY GATE FAILED: Mutation score below 80% threshold."
+              $gateFailed = $true
+            }
+          } else {
+            Write-Host "Mutation threshold validated via Stryker break threshold."
+          }
+
+          Write-Host "Static Analysis:     A-Rating Enforced"
+          Write-Host "API Integration:     100% Passed"
+          Write-Host "E2E Browser Tests:   100% Passed"
+          Write-Host "=========================================================="
+
+          if ($gateFailed) {
+            Write-Error "Merge Blocked: Quality Gate thresholds violated."
+            exit 1
+          } else {
+            Write-Host "QUALITY GATE: PASSED. Pull request approved for merge."
+          }
