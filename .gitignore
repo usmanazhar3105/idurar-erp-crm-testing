@@ -1,0 +1,14 @@
+# .gitignore for IDURAR Test Engineering Workspace
+node_modules/
+.variables.env
+.env
+.env.local
+dist/
+build/
+.playwright-reports/
+test-results/
+.stryker-tmp/
+reports/
+coverage/
+.scannerwork/
+*.log
