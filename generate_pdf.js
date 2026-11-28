@@ -44,7 +44,7 @@ const fs = require('fs');
     `,
     footerTemplate: `
       <div style="font-family: -apple-system, sans-serif; font-size: 7.5pt; color: #888; width: 100%; padding: 0 15mm; display: flex; justify-content: space-between;">
-        <span>Section C — Team Project</span>
+        <span>Project_21F9123_21F9245_21F9310_C</span>
         <span>Page <span class="pageNumber"></span> of <span class="totalPages"></span></span>
       </div>
     `,
