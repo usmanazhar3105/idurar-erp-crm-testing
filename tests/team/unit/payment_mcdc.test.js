@@ -1,8 +1,9 @@
-const { describe, it, expect } = require('vitest');
-const { validatePayment } = require('./payment_validator');
+import { describe, it, expect } from 'vitest';
+import { validatePayment } from './payment_validator';
 
 describe('Payment validation — MC/DC coverage', () => {
   // TC1: Baseline valid payment (C1=True, C2=True -> Accept)
+  
   it('MC/DC Baseline: valid payment accepted (C1 true, C2 true)', () => {
     expect(validatePayment({ amount: 200, balanceDue: 500, paymentStatus: 'unpaid' }))
       .toEqual({ valid: true, remainingBalance: 300, nextStatus: 'partially' });

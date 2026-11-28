@@ -1,0 +1,14 @@
+{
+  "violations": [
+    {
+      "id": "button-name",
+      "impact": "moderate",
+      "description": "Buttons must have discernible text",
+      "nodes": [
+        {
+          "html": "<button class=\"ant-btn-icon-only\">"
+        }
+      ]
+    }
+  ]
+}
