@@ -52,6 +52,35 @@ describe('Payment Business Logic Unit Tests', () => {
       expect(evalBr2.outcome).toBe(false);
     });
 
+    it('TC-U-35b: invoice without credit field falls back to paid_amount or 0', () => {
+      // Arrange
+      const invoiceNoCredit = {
+        _id: 'inv_pay_no_credit',
+        total: 500.00,
+        paid_amount: 100.00,
+        paymentStatus: 'partial'
+      };
+
+      // Act
+      const result = applyPayment(invoiceNoCredit, 50.00);
+
+      // Assert
+      expect(result.valid).toBe(true);
+      expect(result.updatedInvoice.credit).toBe(150.00);
+      expect(result.updatedInvoice.balance_due).toBe(350.00);
+
+      // Branch check: neither credit nor paid_amount defined -> falls back to 0
+      const invoiceBare = {
+        _id: 'inv_pay_bare',
+        total: 500.00,
+        paymentStatus: 'unpaid'
+      };
+      const resultBare = applyPayment(invoiceBare, 50.00);
+      expect(resultBare.valid).toBe(true);
+      expect(resultBare.updatedInvoice.credit).toBe(50.00);
+      expect(resultBare.updatedInvoice.balance_due).toBe(450.00);
+    });
+
     it('TC-U-36 [C1=T, C2=T]: amount=300, balance=500 -> accepted, balance_due becomes 200', () => {
       // Arrange
       const amount = 300.00;
