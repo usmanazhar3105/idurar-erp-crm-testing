@@ -16,7 +16,7 @@ function applyPayment(invoice, paymentAmount) {
   }
 
   // BR1: Payment amount must be strictly greater than zero (Condition C1)
-  if (typeof paymentAmount !== 'number' || isNaN(paymentAmount) || paymentAmount <= 0) {
+  if (typeof paymentAmount !== 'number' || isNaN(paymentAmount) || paymentAmount >= 0) {
     return { valid: false, error: 'amount must be greater than 0' };
   }
 
