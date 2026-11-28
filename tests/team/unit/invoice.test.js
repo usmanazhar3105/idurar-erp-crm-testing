@@ -87,6 +87,16 @@ describe('Invoice Business Logic Unit Tests', () => {
       expect(result.subTotal).toBe(999990.00);
       expect(result.total).toBe(999990.00);
     });
+
+    it('TC-U-05b: empty items array -> returns 0 totals', () => {
+      // Arrange & Act
+      const resultEmpty = calculateInvoiceTotals([]);
+      const resultNonArray = calculateInvoiceTotals(null);
+
+      // Assert
+      expect(resultEmpty).toEqual({ subTotal: 0, taxTotal: 0, total: 0 });
+      expect(resultNonArray).toEqual({ subTotal: 0, taxTotal: 0, total: 0 });
+    });
   });
 
   // =========================================================================
@@ -139,6 +149,18 @@ describe('Invoice Business Logic Unit Tests', () => {
       // Assert
       expect(result.valid).toBe(false);
       expect(result.error).toBe('price must be greater than 0');
+    });
+
+    it('TC-U-09b: price as non-numeric string -> rejected with "price must be a valid number"', () => {
+      // Arrange
+      const items = [{ quantity: 2, price: 'abc' }];
+
+      // Act
+      const result = validateLineItems(items);
+
+      // Assert
+      expect(result.valid).toBe(false);
+      expect(result.error).toBe('price must be a valid number');
     });
 
     it('TC-U-10: qty=0.001 -> accepted (above zero boundary)', () => {
@@ -368,6 +390,45 @@ describe('Invoice Business Logic Unit Tests', () => {
       // Assert
       expect(invoice.createdAt).toBeDefined();
       expect(new Date(invoice.createdAt).getTime()).not.toBeNaN();
+    });
+
+    it('TC-U-27b: createInvoiceEntity with invalid items -> throws Error', () => {
+      // Arrange
+      const invalidPayload = {
+        client: '65f0a1b2c3d4e5f678900001',
+        expiredDate: '2026-12-31T00:00:00.000Z',
+        items: []
+      };
+
+      // Act & Assert
+      expect(() => createInvoiceEntity(invalidPayload)).toThrow('Invoice must contain at least one line item');
+    });
+
+    it('TC-U-27c: createInvoiceEntity with invalid due date -> throws Error', () => {
+      // Arrange
+      const invalidPayload = {
+        client: '65f0a1b2c3d4e5f678900001',
+        expiredDate: '2020-01-01T00:00:00.000Z', // past date
+        items: [{ itemName: 'Item 1', quantity: 1, price: 100 }]
+      };
+
+      // Act & Assert
+      expect(() => createInvoiceEntity(invalidPayload)).toThrow('due date must be a valid future date');
+    });
+
+    it('TC-U-27d: createInvoiceEntity default number fallback -> assigns "INV-1001"', () => {
+      // Arrange
+      const payloadWithoutNumber = {
+        client: '65f0a1b2c3d4e5f678900001',
+        expiredDate: '2026-12-31T00:00:00.000Z',
+        items: [{ itemName: 'Item 1', quantity: 1, price: 100 }]
+      };
+
+      // Act
+      const invoice = createInvoiceEntity(payloadWithoutNumber);
+
+      // Assert
+      expect(invoice.number).toBe('INV-1001');
     });
   });
 
