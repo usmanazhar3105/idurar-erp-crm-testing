@@ -81,3 +81,4 @@ class MongoFailureMock {
 
 const mongoFailureMock = new MongoFailureMock();
 module.exports = { MongoFailureMock, mongoFailureMock };
+
