@@ -148,3 +148,4 @@ describe('Failure and Recovery Testing: Database Connection Drop Simulation', ()
     expect(mockRes.body.error).toContain('Database connection unavailable');
   });
 });
+
