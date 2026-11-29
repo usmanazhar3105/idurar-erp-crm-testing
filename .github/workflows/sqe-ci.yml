@@ -32,10 +32,10 @@ jobs:
       - name: Checkout Code Repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js 18 LTS
+      - name: Setup Node.js 20 LTS
         uses: actions/setup-node@v4
         with:
-          node-version: '18'
+          node-version: '20'
           cache: 'npm'
 
       - name: Install Root Dependencies
@@ -82,10 +82,10 @@ jobs:
       - name: Checkout Code Repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js 18 LTS
+      - name: Setup Node.js 20 LTS
         uses: actions/setup-node@v4
         with:
-          node-version: '18'
+          node-version: '20'
           cache: 'npm'
 
       - name: Install Root Dependencies
@@ -112,10 +112,10 @@ jobs:
       - name: Checkout Code Repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js 18 LTS
+      - name: Setup Node.js 20 LTS
         uses: actions/setup-node@v4
         with:
-          node-version: '18'
+          node-version: '20'
           cache: 'npm'
 
       - name: Install Root Dependencies
@@ -185,19 +185,21 @@ jobs:
       - name: Checkout Testing Repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js 18 LTS
+      - name: Setup Node.js 20 LTS
         uses: actions/setup-node@v4
         with:
-          node-version: '18'
+          node-version: '20'
           cache: 'npm'
 
       - name: Install Root Dependencies
         run: npm ci
 
       - name: Install Playwright Browsers
+        if: ${{ env.MONGODB_URI != '' }}
         run: npx playwright install chromium --with-deps
 
       - name: Clone and Setup Upstream at Pinned Baseline Commit
+        if: ${{ env.MONGODB_URI != '' }}
         shell: powershell
         run: |
           Write-Host "Cloning upstream from https://github.com/idurar/idurar-erp-crm.git..."
