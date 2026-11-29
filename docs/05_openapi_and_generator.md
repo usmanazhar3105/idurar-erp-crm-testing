@@ -156,3 +156,4 @@ The Playwright integration test suite (`tests/team/api/invoice-api.test.js`) rea
 1. **Relational Context Agnosticism:** The generator parses isolated schema schemas; it cannot automatically query MongoDB to discover valid foreign key `client` ObjectIds without pre-seeded fixtures.
 2. **Dynamic Cross-Field Math:** While simple arithmetic boundaries (e.g. `amount <= balance_due`) are captured via parameter templates, complex cross-field dependencies (such as line item discount combinations) require explicit scenario configuration.
 3. **No Automatic Schema Inference from Controller Code:** The generator is forward-engineering from OpenAPI YAML; discrepancies between the YAML contract and unvalidated legacy Express controllers must be caught as test failures.
+
