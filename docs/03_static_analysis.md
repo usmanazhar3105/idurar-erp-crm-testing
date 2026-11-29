@@ -52,7 +52,7 @@ Observe the terminal console logs. Within 60–90 seconds, the embedded Elastics
 #### f) Default Login and Password Initialization
 - **Default Username:** `admin`
 - **Default Password:** `admin`
-- On first login, SonarQube enforces an immediate password change. Set a new password (e.g., `AdminSecurePassword2026!`).
+- On first login, SonarQube enforces an immediate password change. Set a strong password (e.g., `<STRONG_PASSWORD>`).
 
 #### g) Manually Create the Project
 1. Click **"Create Project"** > **"Manually"**.
