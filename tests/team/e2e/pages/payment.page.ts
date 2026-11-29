@@ -92,3 +92,4 @@ export class PaymentPage {
     return (await this.addPaymentButton.isDisabled());
   }
 }
+
