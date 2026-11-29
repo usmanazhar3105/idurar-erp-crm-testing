@@ -1,125 +1,49 @@
-# ENVIRONMENT.md — Test Environment Specification
-
-**Course:** SE3002 Software Quality Engineering  
-**Project:** IDURAR ERP/CRM Quality Engineering & Test Automation  
-**Platform:** Windows 10 / Windows 11 (64-bit Architecture, No Docker)  
-
----
-
-## 1. Core Runtime and Database Specification
-
-| Component | Target Version | Verification Command | Environment Variable / Path |
-| :--- | :--- | :--- | :--- |
-| **Operating System** | Windows 10 / Windows 11 (x64) | `[System.Environment]::OSVersion.Version` | N/A |
-| **Node.js Runtime** | `v18.20.4 LTS` (or v18.x) | `node --version` | `C:\Program Files\nodejs\node.exe` |
-| **Package Manager** | `npm v10.7.0` (bundled) | `npm --version` | `C:\Program Files\nodejs\npm.cmd` |
-| **Database** | MongoDB Atlas Cloud M0 (v7.0.x) | Connection test via driver | `DATABASE` in `backend/.variables.env` |
-| **System Under Test** | IDURAR ERP/CRM `v2.1.0` | `node -p "require('./package.json').version"` | `backend/package.json` |
+# ENVIRONMENT AND TOOL CHAIN SPECIFICATION
+**Course:** SE3002 Software Quality Engineering — FAST-NUCES (Fall 2026)  
+**Target Application:** IDURAR ERP/CRM (v2.1.0)  
+**Target Module:** Invoice and Payment Management  
+**Operating System:** Windows 10/11 64-bit (Native / Non-Docker Execution)  
+**Git Branch:** `chore/repo-structure` (Tracking `team-tests`)  
 
 ---
 
-## 2. Testing Tools and Automation Frameworks
+## 1. Verified Runtime and Core Tool Versions
 
-### 2.1 Vitest (Unit Testing)
-- **Installation:**
-  ```powershell
-  npm install -D vitest
-  ```
-- **Verification Command:**
-  ```powershell
-  npx vitest --version
-  ```
-  *Expected Output:* `vitest/1.x.x` or `2.x.x`
+All tool versions below have been verified via direct `--version` execution or read from `package.json` / `package-lock.json`:
 
-### 2.2 Playwright (E2E & API Integration Testing)
-- **Installation:**
-  ```powershell
-  npm install -D @playwright/test
-  npx playwright install --with-deps chromium
-  ```
-- **Verification Command:**
-  ```powershell
-  npx playwright --version
-  ```
-  *Expected Output:* `Version 1.45.x` (or newer)
-
-### 2.3 Stryker Mutator (Mutation Testing)
-- **Installation:**
-  ```powershell
-  npm install -D @stryker-mutator/core @stryker-mutator/vitest-runner
-  ```
-- **Verification Command:**
-  ```powershell
-  npx stryker --version
-  ```
-  *Expected Output:* `@stryker-mutator/core: 8.x.x`
-
-### 2.4 SonarQube Community Edition (Static Code Analysis)
-- **Prerequisite:** OpenJDK 17 or Eclipse Temurin 17 (Required by SonarQube Server on Windows).  
-  Verify Java: `java -version`
-- **Download Link:** [SonarQube Community Build](https://www.sonarsource.com/products/sonarqube/downloads/)
-- **Local Startup:**
-  Extract zip to `C:\sonarqube` and run:
-  ```cmd
-  C:\sonarqube\bin\windows-x86-64\StartSonar.bat
-  ```
-- **SonarScanner CLI Installation:**
-  Download SonarScanner CLI for Windows, add `bin` to Windows `PATH`.
-- **Verification Command:**
-  ```powershell
-  sonar-scanner --version
-  ```
-  *Expected Output:* `SonarScanner 5.x.x` / `SonarQube server 10.x.x`
-
-### 2.5 k6 (Performance & Load Testing)
-- **Installation:** Download Windows `.msi` from [k6.io/docs/get-started/installation](https://k6.io/docs/get-started/installation/) or install via winget:
-  ```powershell
-  winget install k6 --source winget
-  ```
-- **Verification Command:**
-  ```powershell
-  k6 version
-  ```
-  *Expected Output:* `k6 v0.50.x (windows/amd64)`
-
-### 2.6 OWASP ZAP (Dynamic Application Security Testing)
-- **Installation:** Download Windows 64-bit installer from [zaproxy.org/download/](https://www.zaproxy.org/download/)
-- **Default Path:** `C:\Program Files\ZAP\Zed Attack Proxy\zap.bat`
-- **Verification Command:**
-  ```powershell
-  & "C:\Program Files\ZAP\Zed Attack Proxy\zap.bat" -version
-  ```
-  *Expected Output:* `OWASP ZAP 2.15.x`
+| Tool / Runtime | Verified Version | Verification Method | Role in Project Pipeline |
+|---|---|---|---|
+| **Node.js** | `v24.19.0` (Active) / `v18 LTS` (`.nvmrc`) | `node --version` | JavaScript test execution runtime & automation engines |
+| **npm** | `11.17.0` | `npm --version` | Package manager for root and backend dependency trees |
+| **Git** | `2.55.0.windows.3` | `git --version` | Distributed revision control & branch management |
+| **Vitest** | `1.6.0` (Lockfile: `1.6.1`) | `package.json` / `npx vitest --version` | Unit test execution runner & MC/DC test engine |
+| **@vitest/coverage-v8** | `1.6.0` (Lockfile: `1.6.1`) | `package.json` / lockfile | V8 code coverage provider (100% threshold enforcement) |
+| **Playwright Test** | `1.65.1` | `package.json` / lockfile | E2E browser automation, API integration & WCAG test driver |
+| **@axe-core/playwright** | `4.14.0` | `package.json` / lockfile | Automated WCAG 2.1 AA accessibility vulnerability scanner |
+| **js-yaml** | `5.5.0` | `package.json` / lockfile | OpenAPI 3.0.3 specification parser for test generator |
+| **k6 OSS** | `v2.2.0` (windows/amd64) | `k6 version` | Performance load testing engine (1 VU & 5 VU scenarios) |
+| **SonarQube Scanner** | `10.x` Community / CLI | `sonar-project.properties` | Static analysis, cyclomatic complexity & code smell gate |
+| **MongoDB Atlas** | `v7.0.x` Cloud M0 | Connection URI test | Cloud persistent database for application storage |
 
 ---
 
-## 3. Known Windows-Specific Issues and Engineered Fixes
+## 2. Upstream Application Pinning
+- **Upstream Repository URL:** `https://github.com/idurar/idurar-erp-crm.git`
+- **Upstream Licence:** `AGPL-3.0`
+- **Verified Commit Hash:** `1ce89d3a25d294ee1a8ad3a769b0ff6e490d39d5`
+- **Upstream Release Tag:** `v2.1.0` (Merge pull request #340 from idurar/issues/core-less-issue)
+- **Local Upstream Path:** `./upstream/` (gitignored, cloned on-demand via `scripts/setup-upstream.ps1`)
 
-1. **PowerShell Script Execution Policy (`PSSecurityException`)**
-   - *Problem:* Running `npm run`, `npx`, or local activation scripts throws `File ... cannot be loaded because running scripts is disabled on this system`.
-   - *Fix:* Execute in administrative or user PowerShell:
-     ```powershell
-     Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned -Force
-     ```
+---
 
-2. **Windows Port Locks (Orphan Node.js Processes on 8888 or 3000)**
-   - *Problem:* Backend crashes with `Error: listen EADDRINUSE: address already in use :::8888`.
-   - *Fix:* Kill any lingering process bound to the port:
-     ```powershell
-     Get-Process -Id (Get-NetTCPConnection -LocalPort 8888).OwningProcess | Stop-Process -Force
-     Get-Process -Id (Get-NetTCPConnection -LocalPort 3000).OwningProcess | Stop-Process -Force
-     ```
+## 3. Environment Variable Configuration
+Secrets and database connection strings are never committed to revision control. 
+Template configurations are provided in `backend/.variables.env.example`:
 
-3. **Git Line Endings (CRLF vs. LF)**
-   - *Problem:* Stryker and SonarQube miscalculate line diffs or fail regex matchers due to Windows `\r\n` line breaks.
-   - *Fix:* Enforce input normalization:
-     ```powershell
-     git config --global core.autocrlf true
-     ```
-
-4. **Long Paths in Windows File System**
-   - *Problem:* Deeply nested `node_modules` paths in React frontend cause `ENAMETOOLONG`.
-   - *Fix:* Enable Windows long paths via PowerShell (Admin):
-     ```powershell
-     New-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem" -Name "LongPathsEnabled" -Value 1 -PropertyType DWORD -Force
-     ```
+```env
+PORT=8888
+DATABASE=mongodb+srv://<USER>:<PASSWORD>@<CLUSTER>.mongodb.net/idurar-erp-crm?retryWrites=true&w=majority
+JWT_SECRET=<YOUR_JWT_SECRET_KEY>
+KEY=<YOUR_SESSION_COOKIE_SECRET>
+NODE_ENV=development
+```

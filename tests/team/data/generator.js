@@ -246,28 +246,28 @@ function generateBVAValues(fieldName, constraints) {
   }
 
   if (constraints.type === 'number') {
-    // 3-point BVA around exclusive minimum (e.g. > 0)
+    // 3-point BVA around exclusive minimum (e.g. > 0: -0.01, 0.00, 0.01)
     if (constraints.minimum !== undefined && constraints.exclusiveMinimum) {
       bvaValues.push({
         field: fieldName,
         position: 'below',
-        value: constraints.minimum,
+        value: Math.round((constraints.minimum - 0.01) * 100) / 100,
         valid: false,
-        description: `${fieldName} BVA: exactly ${constraints.minimum} (at exclusive minimum — invalid)`
+        description: `${fieldName} BVA: ${constraints.minimum - 0.01} (strictly below minimum boundary — invalid)`
       });
       bvaValues.push({
         field: fieldName,
         position: 'at',
-        value: constraints.minimum + 0.01,
-        valid: true,
-        description: `${fieldName} BVA: ${constraints.minimum + 0.01} (just above boundary — valid)`
+        value: constraints.minimum,
+        valid: false,
+        description: `${fieldName} BVA: ${constraints.minimum} (at exclusive minimum boundary — invalid, must be strictly greater)`
       });
       bvaValues.push({
         field: fieldName,
         position: 'above',
-        value: constraints.minimum + 0.02,
+        value: Math.round((constraints.minimum + 0.01) * 100) / 100,
         valid: true,
-        description: `${fieldName} BVA: ${constraints.minimum + 0.02} (comfortably above boundary — valid)`
+        description: `${fieldName} BVA: ${constraints.minimum + 0.01} (strictly above boundary — valid)`
       });
     }
 
@@ -498,6 +498,21 @@ function generateTestCases(schemaName, spec) {
     }
 
     // --- BVA TEST CASES FOR INVOICE ---
+    // BVA-INV-00: Qty = -0.01 (Strictly below exclusive minimum boundary — invalid)
+    const bva00 = JSON.parse(JSON.stringify(baseValid));
+    bva00.items[0].qty = -0.01;
+    bva00.items[0].total = -0.25;
+    testCases.push({
+      id: 'BVA-INV-00',
+      schema: schemaName,
+      type: 'BVA',
+      valid: false,
+      description: 'Line item qty = -0.01 (strictly below exclusive minimum boundary — invalid)',
+      requestBody: bva00,
+      expectedStatus: 400,
+      expectedOutcome: 'Rejection: quantity must be greater than 0'
+    });
+
     // BVA-INV-01: Qty = 0 (At exclusive minimum — invalid)
     const bva01 = JSON.parse(JSON.stringify(baseValid));
     bva01.items[0].qty = 0;
@@ -539,6 +554,21 @@ function generateTestCases(schemaName, spec) {
       requestBody: bva03,
       expectedStatus: 200,
       expectedOutcome: 'Invoice created successfully'
+    });
+
+    // BVA-INV-03b: Price = -0.01 (Strictly below exclusive minimum boundary — invalid)
+    const bva03b = JSON.parse(JSON.stringify(baseValid));
+    bva03b.items[0].price = -0.01;
+    bva03b.items[0].total = -0.10;
+    testCases.push({
+      id: 'BVA-INV-03b',
+      schema: schemaName,
+      type: 'BVA',
+      valid: false,
+      description: 'Line item price = -0.01 (strictly below exclusive minimum boundary — invalid)',
+      requestBody: bva03b,
+      expectedStatus: 400,
+      expectedOutcome: 'Rejection: price must be greater than 0'
     });
 
     // BVA-INV-04: Price = 0 (At exclusive minimum — invalid)
@@ -736,6 +766,20 @@ function generateTestCases(schemaName, spec) {
     });
 
     // --- BVA TEST CASES FOR PAYMENT ---
+    // BVA-PAY-00: Amount = -0.01 (Strictly below exclusive minimum boundary — invalid)
+    const bvaP00 = JSON.parse(JSON.stringify(basePayment));
+    bvaP00.amount = -0.01;
+    testCases.push({
+      id: 'BVA-PAY-00',
+      schema: schemaName,
+      type: 'BVA',
+      valid: false,
+      description: 'Payment amount = -0.01 (strictly below exclusive minimum boundary — invalid)',
+      requestBody: bvaP00,
+      expectedStatus: 400,
+      expectedOutcome: 'Rejection: amount must be greater than 0'
+    });
+
     // BVA-PAY-01: Amount = 0 (At exclusive minimum — invalid)
     const bvaP01 = JSON.parse(JSON.stringify(basePayment));
     bvaP01.amount = 0;
@@ -904,3 +948,4 @@ module.exports = {
   generateTestCases,
   writeOutput
 };
+

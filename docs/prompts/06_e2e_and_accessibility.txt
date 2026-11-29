@@ -1,0 +1,7 @@
+Prompt 6: E2E Automation, Page Object Model & WCAG 2.1 AA Accessibility
+Project: SE3002 Software Quality Engineering - Fall 2026
+Course: FAST-NUCES, Section C
+Target: IDURAR ERP/CRM (v2.1.0) Invoice and Payment Processing Module
+
+Task:
+Design and implement an end-to-end (E2E) automated test suite in Playwright using the Page Object Model (POM) pattern for two primary workflows: UC1 (Create Invoice) and UC2 (Record Payment). Cover happy paths, validation rejection workflows, keyboard-only tab navigation with activeElement order assertions, and error-then-correction flows. Integrate axe-core for automated accessibility audits against WCAG 2.1 Level AA standards on both views, configuring strict zero-tolerance assertions that fail the build on any violation.

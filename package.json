@@ -3,17 +3,28 @@
   "version": "1.0.0",
   "description": "SE3002 Quality Engineering Test Automation Suite for IDURAR ERP/CRM",
   "scripts": {
-    "test:unit": "cd backend && npm run test:unit",
-    "test:unit:coverage": "cd backend && npm run test:unit:coverage",
-    "test:e2e": "playwright test",
-    "test:e2e:headed": "playwright test --headed",
-    "test:e2e:report": "playwright show-report",
-    "test:accessibility": "playwright test accessibility",
+    "test:unit": "vitest run",
+    "test:unit:coverage": "vitest run --coverage",
+    "test:api": "playwright test tests/team/api/invoice-api.test.js",
+    "test:e2e": "playwright test tests/team/e2e",
+    "test:e2e:headed": "playwright test tests/team/e2e --headed",
+    "test:security": "playwright test tests/team/security/role-access.spec.ts",
+    "test:mutation": "node tests/team/mutation/run-custom-mutants.js",
+    "test:mutation:stryker": "cd backend && npx stryker run",
+    "perf": "k6 run tests/team/performance/load-test.js",
+    "data:generate": "node tests/team/data/generator.js",
+    "data:demo": "node tests/team/data/demo-constraint-change.js",
+    "db:reset": "node tests/team/data/db-reset.js",
+    "db:seed": "node tests/team/data/seed.js",
+    "audit": "npm audit",
+    "test:accessibility": "playwright test tests/team/e2e/accessibility.spec.ts",
     "test:cleanup": "node -r ts-node/register tests/team/e2e/helpers/cleanup.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
     "@playwright/test": "^1.65.1",
-    "js-yaml": "^5.5.0"
+    "@vitest/coverage-v8": "^1.6.1",
+    "js-yaml": "^5.5.0",
+    "vitest": "^1.6.1"
   }
 }

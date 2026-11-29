@@ -21,12 +21,35 @@ async function globalSetup() {
 
   try {
     // 1. Authenticate Admin Role (Sales Manager)
-    const adminRes = await apiContext.post('/login', {
-      data: {
-        email: 'admin@demo.com',
-        password: 'admin123'
+    let adminRes;
+    try {
+      adminRes = await apiContext.post('/login', {
+        data: {
+          email: 'admin@demo.com',
+          password: 'admin123'
+        }
+      });
+    } catch (netErr: any) {
+      if (netErr.message?.includes('ECONNREFUSED') || netErr.name === 'AggregateError') {
+        throw new Error(
+          `\n\n========================================================================\n` +
+          `[IDURAR SERVER OFFLINE] Could not connect to http://localhost:8888\n` +
+          `------------------------------------------------------------------------\n` +
+          `Playwright API and E2E tests require the IDURAR backend server on port 8888.\n\n` +
+          `To start the backend server:\n` +
+          `  1. Copy your MongoDB URI into upstream/.variables.env\n` +
+          `  2. In a separate terminal, run:\n` +
+          `       cd upstream\n` +
+          `       npm install\n` +
+          `       npm start\n` +
+          `  3. When the server logs "Express running -> On PORT : 8888", re-run:\n` +
+          `       npm run test:api\n` +
+          `       npm run test:e2e\n` +
+          `========================================================================\n`
+        );
       }
-    });
+      throw netErr;
+    }
 
     let adminToken = '';
     if (adminRes.status() === 200) {
@@ -119,3 +142,4 @@ async function globalSetup() {
 }
 
 export default globalSetup;
+

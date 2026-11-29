@@ -52,6 +52,35 @@ describe('Payment Business Logic Unit Tests', () => {
       expect(evalBr2.outcome).toBe(false);
     });
 
+    it('TC-U-35b: invoice without credit field falls back to paid_amount or 0', () => {
+      // Arrange
+      const invoiceNoCredit = {
+        _id: 'inv_pay_no_credit',
+        total: 500.00,
+        paid_amount: 100.00,
+        paymentStatus: 'partial'
+      };
+
+      // Act
+      const result = applyPayment(invoiceNoCredit, 50.00);
+
+      // Assert
+      expect(result.valid).toBe(true);
+      expect(result.updatedInvoice.credit).toBe(150.00);
+      expect(result.updatedInvoice.balance_due).toBe(350.00);
+
+      // Branch check: neither credit nor paid_amount defined -> falls back to 0
+      const invoiceBare = {
+        _id: 'inv_pay_bare',
+        total: 500.00,
+        paymentStatus: 'unpaid'
+      };
+      const resultBare = applyPayment(invoiceBare, 50.00);
+      expect(resultBare.valid).toBe(true);
+      expect(resultBare.updatedInvoice.credit).toBe(50.00);
+      expect(resultBare.updatedInvoice.balance_due).toBe(450.00);
+    });
+
     it('TC-U-36 [C1=T, C2=T]: amount=300, balance=500 -> accepted, balance_due becomes 200', () => {
       // Arrange
       const amount = 300.00;
@@ -338,6 +367,49 @@ describe('Payment Business Logic Unit Tests', () => {
       expect(result.C2).toBe(false);
       expect(result.outcome).toBe(false);
       expect(result.error).toBe('payment exceeds outstanding balance');
+    });
+
+    it('TC-U-55: numeric-string amount rejected -> "amount must be greater than 0"', () => {
+      const defaultInvoice = {
+        _id: 'inv_pay_str',
+        total: 500.00,
+        credit: 0.00,
+        balance_due: 500.00,
+        paymentStatus: 'unpaid'
+      };
+      // Act: passing string '50' instead of number 50
+      const result = applyPayment(defaultInvoice, '50');
+
+      // Assert
+      expect(result.valid).toBe(false);
+      expect(result.error).toBe('amount must be greater than 0');
+    });
+
+    it('TC-U-56: NaN amount rejected -> "amount must be greater than 0"', () => {
+      const defaultInvoice = {
+        _id: 'inv_pay_nan',
+        total: 500.00,
+        credit: 0.00,
+        balance_due: 500.00,
+        paymentStatus: 'unpaid'
+      };
+      // Act: passing NaN
+      const result = applyPayment(defaultInvoice, NaN);
+
+      // Assert
+      expect(result.valid).toBe(false);
+      expect(result.error).toBe('amount must be greater than 0');
+    });
+
+    it('TC-U-57: evaluateBR2(500, 500) boundary condition asserts C2 === true at exact balance limit', () => {
+      // Arrange & Act
+      const result = evaluateBR2(500, 500);
+
+      // Assert
+      expect(result.C1).toBe(true);
+      expect(result.C2).toBe(true);
+      expect(result.outcome).toBe(true);
+      expect(result.error).toBeUndefined();
     });
   });
 

@@ -1,0 +1,7 @@
+Prompt 9: Defect Logging, Root Cause Analysis & Project Completion
+Project: SE3002 Software Quality Engineering - Fall 2026
+Course: FAST-NUCES, Section C
+Target: IDURAR ERP/CRM (v2.1.0) Invoice and Payment Processing Module
+
+Task:
+Synthesize empirical test results into a formal Defect Register (DEF-001 through DEF-008) tracking severity, priority, component, root cause, and lifecycle status. Perform Root Cause Analysis utilizing the 5-Whys methodology and Ishikawa Fishbone diagrams. Conduct a Pareto 80/20 analysis categorizing defects by failure mechanism. Compile 8-week project monitoring templates, a GQM Goal-Question-Metric alignment dashboard, and a formal Test Completion Report assessing Exit Criteria satisfaction, residual risks, and release recommendations signed by all three team members.

@@ -44,34 +44,34 @@ cd idurar-erp-crm
 2. Click **"Build a Database"** and select the **M0 Shared (Free)** tier.
 3. Choose the AWS cloud provider and select the region closest to you (e.g., `eu-west-1` or `ap-south-1`). Click **"Create Deployment"**.
 4. **Security Quickstart — Database User**:
-   - Username: `sqe_admin`
-   - Password: `SqeAdminPassword2026!` (Save this securely)
+   - Username: `<USER>`
+   - Password: `<PASSWORD>` (Set a strong password and save it securely)
    - Click **"Create Database User"**.
 5. **Security Quickstart — Network Access**:
    - Click **"Add IP Access List Entry"**.
-   - Select **"Allow Access from Anywhere"** (`0.0.0.0/0`) to allow access from dynamic residential and campus network connections.
+   - Select **"Allow Access from Anywhere"** (`0.0.0.0/0`) or specify your current IP address.
    - Click **"Confirm"**.
 6. **Retrieve Connection String**:
    - Go to **Database** > **Connect** > **Drivers** > **Node.js** (Version 5.5 or later).
    - Copy the connection string. It will follow this format:
      ```text
-     mongodb+srv://sqe_admin:SqeAdminPassword2026!@cluster0.xxxx.mongodb.net/idurar-erp-crm?retryWrites=true&w=majority
+     mongodb+srv://<USER>:<PASSWORD>@<CLUSTER>.mongodb.net/idurar-erp-crm?retryWrites=true&w=majority
      ```
 
 #### 3. Environment Variable Configuration
 Navigate to the `backend/` directory, copy the template configuration, and populate the required variables:
 
 ```powershell
-cd D:\idurar-erp-crm\backend
-Copy-Item tmp.variables.env .variables.env
+cd backend
+Copy-Item .variables.env.example .variables.env
 ```
 
-Open `backend\.variables.env` in Notepad or VS Code and set the exact parameters:
+Open `backend\.variables.env` in Notepad or VS Code and set the parameters:
 ```env
 PORT=8888
-DATABASE=mongodb+srv://sqe_admin:SqeAdminPassword2026!@cluster0.xxxx.mongodb.net/idurar-erp-crm?retryWrites=true&w=majority
-JWT_SECRET=super_secret_jwt_key_sqe3002_fast_nuces_2026
-KEY=cookie_session_secret_key_idurar_sqe
+DATABASE=mongodb+srv://<USER>:<PASSWORD>@<CLUSTER>.mongodb.net/idurar-erp-crm?retryWrites=true&w=majority
+JWT_SECRET=<SECRET_JWT_KEY>
+KEY=<COOKIE_SESSION_SECRET>
 NODE_ENV=development
 ```
 
@@ -276,7 +276,7 @@ node tests/team/data/db-reset.js
 #### Alternative: One-Line mongosh Command
 If using the MongoDB Shell CLI (`mongosh`):
 ```cmd
-mongosh "mongodb+srv://cluster0.xxxx.mongodb.net/idurar-erp-crm" --username sqe_admin --password SqeAdminPassword2026! --eval "db.invoices.deleteMany({}); db.payments.deleteMany({}); db.clients.deleteMany({});"
+mongosh "mongodb+srv://<CLUSTER>.mongodb.net/idurar-erp-crm" --username <USER> --password <PASSWORD> --eval "db.invoices.deleteMany({}); db.payments.deleteMany({}); db.clients.deleteMany({});"
 ```
 
 ---
@@ -332,7 +332,7 @@ git log --oneline -1
 ```
 *Sample Output:*
 ```text
-9553f1a (HEAD -> master, origin/master) Merge pull request #340 from idurar/release
+1ce89d3a25d294ee1a8ad3a769b0ff6e490d39d5 (HEAD -> master, origin/master) Merge pull request #340 from idurar/issues/core-less-issue
 ```
 
 ### b) Create and Switch to the Dedicated Team Branch

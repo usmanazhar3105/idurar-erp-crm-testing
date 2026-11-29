@@ -84,11 +84,18 @@ function validateDueDate(dueDate, referenceDate = new Date()) {
     return { valid: false, error: 'due date must be a valid date' };
   }
 
-  const today = new Date(referenceDate);
-  today.setHours(0, 0, 0, 0);
+  // Normalize both dates to UTC midnight to avoid local timezone offset artifacts
+  const today = new Date(Date.UTC(
+    referenceDate.getUTCFullYear(),
+    referenceDate.getUTCMonth(),
+    referenceDate.getUTCDate()
+  ));
 
-  const targetDate = new Date(parsedDate);
-  targetDate.setHours(0, 0, 0, 0);
+  const targetDate = new Date(Date.UTC(
+    parsedDate.getUTCFullYear(),
+    parsedDate.getUTCMonth(),
+    parsedDate.getUTCDate()
+  ));
 
   // Must be strictly greater than today (strictly future)
   if (targetDate.getTime() <= today.getTime()) {

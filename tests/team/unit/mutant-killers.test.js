@@ -155,4 +155,40 @@ describe('Targeted Mutant Killers Test Suite', () => {
     });
   });
 
+  // =========================================================================
+  // Exact String Assertion Tests to Kill StringLiteral Mutants (SM-01, SM-02, SM-04, SM-06)
+  // =========================================================================
+  describe('Exact string assertion tests — StringLiteral mutant killers', () => {
+    it('KILL-SM-01: asserts exact error string when payment applied to paid invoice', () => {
+      const paidInvoice = { total: 500, credit: 500, paymentStatus: 'paid' };
+      const res = applyPayment(paidInvoice, 50);
+      expect(res.valid).toBe(false);
+      expect(res.error).toBe('cannot apply payment to an already paid invoice');
+      expect(res.error.length).toBeGreaterThan(0);
+    });
+
+    it('KILL-SM-02: asserts exact error string when payment amount <= 0', () => {
+      const invoice = { total: 500, credit: 0, paymentStatus: 'unpaid' };
+      const resZero = applyPayment(invoice, 0);
+      expect(resZero.valid).toBe(false);
+      expect(resZero.error).toBe('amount must be greater than 0');
+      expect(resZero.error.length).toBeGreaterThan(0);
+    });
+
+    it('KILL-SM-04: asserts exact error string when payment exceeds outstanding balance', () => {
+      const invoice = { total: 500, credit: 0, paymentStatus: 'unpaid' };
+      const resOver = applyPayment(invoice, 600);
+      expect(resOver.valid).toBe(false);
+      expect(resOver.error).toBe('payment exceeds outstanding balance');
+      expect(resOver.error).not.toBe('Stryker was here!');
+    });
+
+    it('KILL-SM-06: asserts exact error string for invalid past due date', () => {
+      const res = validateDueDate('2020-01-01');
+      expect(res.valid).toBe(false);
+      expect(res.error).toBe('due date must be a valid future date');
+      expect(res.error.length).toBeGreaterThan(0);
+    });
+  });
+
 });

@@ -197,3 +197,4 @@
 - **BR1:** Payment amount must be strictly $> 0$.
 - **BR2:** Payment is accepted if and only if `(amount > 0) AND (amount <= balance_due)`.
 - **BR3:** Invoice status progression: `"unpaid"` $\rightarrow$ `"partial"` $\rightarrow$ `"paid"`. Payments on `"paid"` invoices are strictly prohibited.
+
