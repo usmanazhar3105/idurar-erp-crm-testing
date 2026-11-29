@@ -34,21 +34,17 @@ test.describe('Automated Accessibility Testing (WCAG 2.1 AA Compliance)', () => 
       .analyze();
 
     // d) Log violations summary to console
-    const criticalOrSerious = scanResults.violations.filter(
-      v => v.impact === 'critical' || v.impact === 'serious'
-    );
+    console.log(`[AXE SCAN] /invoice/create -> Total Violations: ${scanResults.violations.length}`);
 
-    console.log(`[AXE SCAN] /invoice/create -> Total Violations: ${scanResults.violations.length}, Critical/Serious: ${criticalOrSerious.length}`);
-
-    if (criticalOrSerious.length > 0) {
-      console.warn('[AXE VIOLATIONS FOUND]:', JSON.stringify(criticalOrSerious.map(v => ({ id: v.id, impact: v.impact, help: v.help })), null, 2));
+    if (scanResults.violations.length > 0) {
+      console.warn('[AXE VIOLATIONS FOUND]:', JSON.stringify(scanResults.violations.map(v => ({ id: v.id, impact: v.impact, help: v.help })), null, 2));
     }
 
     // e) Save complete results to disk
     saveAxeReport(scanResults, 'axe-invoice.json');
 
-    // c) Assert no critical or serious violations
-    expect(criticalOrSerious.length).toBe(0);
+    // c) Strict assertion: fail on ANY WCAG 2.1 AA violation (not only critical/serious)
+    expect(scanResults.violations.length, `Expected 0 axe violations on /invoice/create, but found: ${scanResults.violations.map(v => v.id).join(', ')}`).toBe(0);
   });
 
   // =========================================================================
@@ -76,15 +72,12 @@ test.describe('Automated Accessibility Testing (WCAG 2.1 AA Compliance)', () => 
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
       .analyze();
 
-    const criticalOrSerious = scanResults.violations.filter(
-      v => v.impact === 'critical' || v.impact === 'serious'
-    );
-
-    console.log(`[AXE SCAN] Payment Screen -> Total Violations: ${scanResults.violations.length}, Critical/Serious: ${criticalOrSerious.length}`);
+    console.log(`[AXE SCAN] Payment Screen -> Total Violations: ${scanResults.violations.length}`);
 
     saveAxeReport(scanResults, 'axe-payment.json');
 
-    expect(criticalOrSerious.length).toBe(0);
+    // Strict assertion: fail on ANY violation
+    expect(scanResults.violations.length, `Expected 0 axe violations on Payment modal, but found: ${scanResults.violations.map(v => v.id).join(', ')}`).toBe(0);
   });
 
 });

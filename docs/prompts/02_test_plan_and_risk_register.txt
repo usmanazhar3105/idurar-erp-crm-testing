@@ -1,0 +1,7 @@
+Prompt 2: Quality Engineering Test Planning & Risk Register
+Project: SE3002 Software Quality Engineering - Fall 2026
+Course: FAST-NUCES, Section C
+Target: IDURAR ERP/CRM (v2.1.0) Invoice and Payment Processing Module
+
+Task:
+Formulate a rigorous ISO/IEC/IEEE 29119 compliant Master Test Plan for IDURAR ERP/CRM Invoice & Payment modules. Structure the plan around the Goal-Question-Metric (GQM) framework. Develop a quantified Risk Register (RSK-01 to RSK-08) evaluating Likelihood (1-5), Impact (1-5), Risk Exposure, and concrete mitigation actions. Define unambiguous Entry and Exit Criteria with quantitative thresholds across all test levels (100% unit coverage, 80% mutation score, 0 critical/high defects, WCAG 2.1 AA compliance, and sub-second p95 latency under load).

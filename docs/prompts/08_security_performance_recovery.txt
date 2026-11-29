@@ -1,0 +1,7 @@
+Prompt 8: Defensive Security, Load Testing & Fault Resiliency
+Project: SE3002 Software Quality Engineering - Fall 2026
+Course: FAST-NUCES, Section C
+Target: IDURAR ERP/CRM (v2.1.0) Invoice and Payment Processing Module
+
+Task:
+Implement defensive security verification: an automated Role-Based Access Control (RBAC) test matrix verifying 403 Forbidden enforcement for Viewer role against mutation endpoints, an automated OWASP ZAP passive baseline scan orchestrator, and an npm audit dependency vulnerability parser. Design a load test script using k6 targeting 20 concurrent users over 2 minutes against Invoice and Payment endpoints to verify p95 latency and error-rate SLAs under sustained load. Implement a chaos engineering database failure test (recovery.test.js) simulating network drops during invoice-payment transactions to prove atomic rollback and clean service recovery.

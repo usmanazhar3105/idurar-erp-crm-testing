@@ -1,0 +1,7 @@
+Prompt 7: Mutation Testing, Custom Operators & CI/CD Pipeline
+Project: SE3002 Software Quality Engineering - Fall 2026
+Course: FAST-NUCES, Section C
+Target: IDURAR ERP/CRM (v2.1.0) Invoice and Payment Processing Module
+
+Task:
+Configure StrykerJS mutation testing restricted to backend/src/modules/invoiceLogic.js and paymentLogic.js with an 80% mutation break threshold. Design domain-specific custom mutation operators: BoundaryFlip (> to >=, <= to <) and StateTransitionRemover (removing/corrupting payment status transitions). Implement an executable custom mutant runner (run-custom-mutants.js) that mutates AST/code patterns in-memory, executes Vitest against each mutant, and generates custom-operators.json reporting killed vs survived mutants. Construct a multi-stage GitHub Actions CI pipeline (.github/workflows/sqe-ci.yml) with jobs for lint, unit+coverage (100% gate), mutation tests, SonarQube quality gate, and pinned-upstream API/E2E testing without any continue-on-error bypasses.

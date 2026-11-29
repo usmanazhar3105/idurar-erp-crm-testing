@@ -5,7 +5,17 @@ export default defineConfig({
   test: {
     environment: 'node',
     globals: true,
-    include: ['../tests/team/unit/**/*.test.js'],
+    include: [
+      '../tests/team/unit/**/*.test.js',
+      '../tests/team/api/recovery.test.js'
+    ],
+    exclude: [
+      '**/node_modules/**',
+      '../tests/team/api/invoice-api.test.js',
+      '../tests/team/e2e/**',
+      '../tests/team/security/role-access.spec.ts',
+      '**/*.spec.ts'
+    ],
     coverage: {
       provider: 'v8',
       thresholds: {
@@ -14,9 +24,12 @@ export default defineConfig({
         functions: 100,
         lines: 100
       },
-      reporter: ['text', 'lcov', 'html'],
-      reportsDirectory: path.resolve(__dirname, '../coverage'),
-      include: ['src/**/*.js', 'src/**/*.ts'],
+      reporter: ['text', 'lcov', 'html', 'json'],
+      reportsDirectory: path.resolve(__dirname, '../reports/coverage'),
+      include: [
+        'src/modules/invoiceLogic.js',
+        'src/modules/paymentLogic.js'
+      ],
       exclude: ['**/node_modules/**', '**/tests/**', 'src/setup/**']
     }
   }

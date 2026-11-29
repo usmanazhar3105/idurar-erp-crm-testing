@@ -1,14 +1,32 @@
-# .gitignore for IDURAR Test Engineering Workspace
+# Dependencies
 node_modules/
-.variables.env
+backend/node_modules/
+
+# Environment Variables & Secrets
 .env
-.env.local
+.env.*
+.variables.env
+backend/.variables.env
+*.env
+
+# Upstream Cloned Repository (Not vendored)
+upstream/
+upstream-test/
+upstream-bare/
+
+# Build & Cache Directories
 dist/
 build/
-.playwright-reports/
-test-results/
-.stryker-tmp/
-reports/
 coverage/
+backend/coverage/
+.cache/
 .scannerwork/
+.stryker-tmp/
+test-results/
+.playwright-reports/
+playwright-report/
+
+# Logs & OS files
 *.log
+.DS_Store
+Thumbs.db
