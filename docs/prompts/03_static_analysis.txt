@@ -1,0 +1,7 @@
+Prompt 3: Static Analysis, Control Flow Graphs & MC/DC Design
+Project: SE3002 Software Quality Engineering - Fall 2026
+Course: FAST-NUCES, Section C
+Target: IDURAR ERP/CRM (v2.1.0) Invoice and Payment Processing Module
+
+Task:
+Perform static code analysis on backend/src/modules/invoiceLogic.js and paymentLogic.js. Map Control Flow Graphs (CFG) for all critical decision functions (evaluateBR1, evaluateBR2, validateInvoiceCreation, calculateTotals). Compute McCabe Cyclomatic Complexity using V(G) = E - N + 2P and verify via independent basis paths. Formulate Multiple Condition Coverage (MCC) truth tables and determine the minimal set of MC/DC test pairs demonstrating the independent effect of each condition on the decision outcome. Configure SonarQube scanner properties with targeted exclusions and quality gate rules.

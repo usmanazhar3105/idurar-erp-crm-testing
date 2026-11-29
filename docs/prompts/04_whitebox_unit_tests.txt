@@ -1,0 +1,7 @@
+Prompt 4: Unit Testing & 100% Coverage Verification
+Project: SE3002 Software Quality Engineering - Fall 2026
+Course: FAST-NUCES, Section C
+Target: IDURAR ERP/CRM (v2.1.0) Invoice and Payment Processing Module
+
+Task:
+Develop a comprehensive white-box unit test suite in Vitest covering all functional requirements (FR1-FR8) and business rules (BR1-BR4) across invoiceLogic.js and paymentLogic.js. Implement tests for basis paths, MC/DC pairs, boundary values (including numeric-strings, NaN, negative quantities/prices, and floating-point sub-cent calculations), and mutant killer vectors. Enforce strict 100.0% statement, branch, function, and line coverage thresholds in vitest.config.ts with zero exclusions for production logic files.

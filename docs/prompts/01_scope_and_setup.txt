@@ -1,0 +1,7 @@
+Prompt 1: Baseline Environment Setup & Target Scope Definition
+Project: SE3002 Software Quality Engineering - Fall 2026
+Course: FAST-NUCES, Section C
+Target: IDURAR ERP/CRM (v2.1.0) Invoice and Payment Processing Module
+
+Task:
+Establish a native Windows non-Docker environment baseline and MongoDB Atlas connection setup for IDURAR ERP/CRM. Define the target scope strictly focusing on the Invoice and Payment sub-modules. Document verified toolchain versions (Node.js 18 LTS, npm, git), environment variables, prerequisites, and sanitized configuration templates. Create initial setup documentation, test basis requirements FR1 through FR8, and business rules BR1 through BR4.

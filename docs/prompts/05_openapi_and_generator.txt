@@ -1,0 +1,7 @@
+Prompt 5: OpenAPI 3.0.3 Specification, Spec-Driven Generator & API Testing
+Project: SE3002 Software Quality Engineering - Fall 2026
+Course: FAST-NUCES, Section C
+Target: IDURAR ERP/CRM (v2.1.0) Invoice and Payment Processing Module
+
+Task:
+Author a formal OpenAPI 3.0.3 specification for the IDURAR Invoice and Payment REST endpoints (/api/invoice and /api/payment), declaring all field constraints (minimum, exclusiveMinimum, maximum, minItems, enum, formats). Build an automated, spec-driven test data generator script that reads openapi.yaml, systematically derives Equivalence Partitioning (EP) classes and 3-point Boundary Value Analysis (BVA: -0.01, 0, +0.01) test vectors, and saves generated-test-data.json. Develop an API test suite with Playwright/request verifying HTTP status codes, schema validation, duplicate payment idempotency, rejection read-backs, and database consistency. Provide a demo script showing dynamic vector count recalculation upon constraint changes.
