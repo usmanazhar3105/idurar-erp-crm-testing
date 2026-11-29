@@ -1,0 +1,91 @@
+{
+  "testSuite": "IDURAR Custom Mutation Analysis",
+  "timestamp": "2026-11-29T13:05:19.437Z",
+  "totalMutants": 7,
+  "killed": 7,
+  "survived": 0,
+  "mutationScore": "100.0%",
+  "operatorsApplied": [
+    "BoundaryFlipOperator",
+    "StateTransitionRemover"
+  ],
+  "mutations": [
+    {
+      "id": "CUST-MUT-01",
+      "operator": "BoundaryFlipOperator",
+      "file": "backend\\src\\modules\\invoiceLogic.js",
+      "target": "qty <= 0",
+      "replacement": "qty < 0",
+      "description": "BR1 Boundary Flip: Allows quantity = 0 by changing <= 0 to < 0",
+      "expectedKiller": "TC-U-06 (qty=0 rejected)",
+      "status": "KILLED",
+      "timestamp": "2026-11-29T13:05:09.670Z"
+    },
+    {
+      "id": "CUST-MUT-02",
+      "operator": "BoundaryFlipOperator",
+      "file": "backend\\src\\modules\\invoiceLogic.js",
+      "target": "prc <= 0",
+      "replacement": "prc < 0",
+      "description": "BR1 Boundary Flip: Allows price = 0 by changing <= 0 to < 0",
+      "expectedKiller": "TC-U-08 (price=0 rejected)",
+      "status": "KILLED",
+      "timestamp": "2026-11-29T13:05:11.252Z"
+    },
+    {
+      "id": "CUST-MUT-03",
+      "operator": "BoundaryFlipOperator",
+      "file": "backend\\src\\modules\\invoiceLogic.js",
+      "target": "targetDate.getTime() <= today.getTime()",
+      "replacement": "targetDate.getTime() < today.getTime()",
+      "description": "BR4 Boundary Flip: Allows due date = today by changing <= to <",
+      "expectedKiller": "TC-U-17 (today rejected)",
+      "status": "KILLED",
+      "timestamp": "2026-11-29T13:05:12.840Z"
+    },
+    {
+      "id": "CUST-MUT-04",
+      "operator": "BoundaryFlipOperator",
+      "file": "backend\\src\\modules\\paymentLogic.js",
+      "target": "paymentAmount <= 0",
+      "replacement": "paymentAmount < 0",
+      "description": "BR1 Boundary Flip: Allows payment amount = 0 by changing <= 0 to < 0 (DEF-001 regression)",
+      "expectedKiller": "TC-U-34 / DEF-001 verification",
+      "status": "KILLED",
+      "timestamp": "2026-11-29T13:05:14.413Z"
+    },
+    {
+      "id": "CUST-MUT-05",
+      "operator": "BoundaryFlipOperator",
+      "file": "backend\\src\\modules\\paymentLogic.js",
+      "target": "paymentAmount > currentBalanceDue",
+      "replacement": "paymentAmount >= currentBalanceDue",
+      "description": "BR2 Boundary Flip: Rejects exact full payment by changing > to >=",
+      "expectedKiller": "TC-U-37 / MC/DC C2 vector",
+      "status": "KILLED",
+      "timestamp": "2026-11-29T13:05:16.131Z"
+    },
+    {
+      "id": "CUST-MUT-06",
+      "operator": "StateTransitionRemover",
+      "file": "backend\\src\\modules\\paymentLogic.js",
+      "target": "nextStatus = 'paid';",
+      "replacement": "nextStatus = 'unpaid';",
+      "description": "BR3 State Transition Remover: Suppresses transition to 'paid' when balance reaches 0",
+      "expectedKiller": "TC-U-40 (full settlement transitions to paid)",
+      "status": "KILLED",
+      "timestamp": "2026-11-29T13:05:17.798Z"
+    },
+    {
+      "id": "CUST-MUT-07",
+      "operator": "StateTransitionRemover",
+      "file": "backend\\src\\modules\\paymentLogic.js",
+      "target": "let nextStatus = 'partial';",
+      "replacement": "let nextStatus = 'paid';",
+      "description": "BR3 State Transition Remover: Corrupts partial payment to immediately mark invoice 'paid'",
+      "expectedKiller": "TC-U-39 (partial payment transitions to partial)",
+      "status": "KILLED",
+      "timestamp": "2026-11-29T13:05:19.437Z"
+    }
+  ]
+}

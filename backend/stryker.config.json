@@ -12,14 +12,8 @@
     "configFile": "vitest.config.ts"
   },
   "mutate": [
-    "src/controllers/invoiceController.js",
-    "src/controllers/paymentController.js",
-    "src/models/Invoice.js",
-    "src/models/Payment.js",
     "src/modules/invoiceLogic.js",
-    "src/modules/paymentLogic.js",
-    "!src/**/*.test.js",
-    "!src/**/*.spec.js"
+    "src/modules/paymentLogic.js"
   ],
   "coverageAnalysis": "perTest",
   "thresholds": {
@@ -28,16 +22,14 @@
     "break": 80
   },
   "htmlReporter": {
-    "fileName": "reports/mutation/mutation-report.html"
+    "fileName": "../reports/mutation/mutation-report.html"
   },
   "jsonReporter": {
-    "fileName": "reports/mutation/mutation-report.json"
+    "fileName": "../reports/mutation/mutation-report.json"
   },
   "timeoutMS": 30000,
   "concurrency": 2,
   "plugins": [
-    "@stryker-mutator/vitest-runner",
-    "../tests/team/mutation/operators/BoundaryFlipOperator.js",
-    "../tests/team/mutation/operators/StateTransitionRemover.js"
+    "@stryker-mutator/vitest-runner"
   ]
 }

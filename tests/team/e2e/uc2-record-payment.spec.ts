@@ -255,9 +255,10 @@ test.describe('Use Case 2 (UC2): Record Payment E2E Automation', () => {
     await paymentPage.fillAmount(0);
     await paymentPage.clickRecord();
 
-    // c) Assert error message appears explaining rule
+    // c) Assert error message appears explaining rule wording strictly
     const errorMsg = await paymentPage.getErrorMessage();
     expect(errorMsg.length > 0).toBe(true);
+    expect(errorMsg.toLowerCase()).toMatch(/amount must be greater than 0|valid positive amount|greater than 0|enter a valid amount/);
 
     // d) WITHOUT closing modal, correct amount to 300.00
     await paymentPage.fillAmount(300);

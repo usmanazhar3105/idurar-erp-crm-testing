@@ -368,6 +368,49 @@ describe('Payment Business Logic Unit Tests', () => {
       expect(result.outcome).toBe(false);
       expect(result.error).toBe('payment exceeds outstanding balance');
     });
+
+    it('TC-U-55: numeric-string amount rejected -> "amount must be greater than 0"', () => {
+      const defaultInvoice = {
+        _id: 'inv_pay_str',
+        total: 500.00,
+        credit: 0.00,
+        balance_due: 500.00,
+        paymentStatus: 'unpaid'
+      };
+      // Act: passing string '50' instead of number 50
+      const result = applyPayment(defaultInvoice, '50');
+
+      // Assert
+      expect(result.valid).toBe(false);
+      expect(result.error).toBe('amount must be greater than 0');
+    });
+
+    it('TC-U-56: NaN amount rejected -> "amount must be greater than 0"', () => {
+      const defaultInvoice = {
+        _id: 'inv_pay_nan',
+        total: 500.00,
+        credit: 0.00,
+        balance_due: 500.00,
+        paymentStatus: 'unpaid'
+      };
+      // Act: passing NaN
+      const result = applyPayment(defaultInvoice, NaN);
+
+      // Assert
+      expect(result.valid).toBe(false);
+      expect(result.error).toBe('amount must be greater than 0');
+    });
+
+    it('TC-U-57: evaluateBR2(500, 500) boundary condition asserts C2 === true at exact balance limit', () => {
+      // Arrange & Act
+      const result = evaluateBR2(500, 500);
+
+      // Assert
+      expect(result.C1).toBe(true);
+      expect(result.C2).toBe(true);
+      expect(result.outcome).toBe(true);
+      expect(result.error).toBeUndefined();
+    });
   });
 
 });
